@@ -82,8 +82,8 @@ try {
 
 // ---------------------------------------------------------------------------
 const SCANNER =
-  "hyperpolymath/standards/.github/workflows/secret-scanner-reusable.yml" +
-  "@571cc734cd69fb846032ec77a662aa8ee4fc32cd";
+  "metadatastician/standards/.github/workflows/secret-scanner-reusable.yml" +
+  "@b8f60511e76c9015d86990317162dce653c92fe1";
 const scan = () => workflow.jobs.scan;
 
 test("calls the reviewed reusable scanner", () => {
