@@ -30,5 +30,10 @@ cover the transition, mixed sources, TypeScript and ignored untracked files.
 . Keep the existing secret scanner, rules and historical findings. No analysis
   history is deleted by this migration.
 
-For rollback, unset the variable before restoring the saved default setup.
+For rollback, unset the variable before re-enabling default setup. Check the
+tracked source languages on the current main branch: restore the saved
+Actions/Python configuration only while Python is still present. If PR 16
+has landed, configure Actions/JavaScript instead; restoring the old Python
+matrix would recreate the empty-database failure. Verify a new published
+default-setup analysis on main before considering rollback complete.
 Do not claim the publishing cutover is complete from artifact-only CI results.
