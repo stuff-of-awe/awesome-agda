@@ -1,0 +1,39 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+// SPDX-FileCopyrightText: 2026 Jonathan D.A. Jewell (hyperpolymath)
+= CodeQL language migration
+
+Default setup currently scans Actions and Python. Main still has
+`tests/test_secret_scanner_workflow.py`; PR 16 replaces it with JavaScript.
+A fixed Python matrix therefore fails on that PR with "no source code seen".
+Removing Python repository-wide before the port lands would also remove valid
+main-branch coverage.
+
+The advanced workflow detects tracked Python and JavaScript/TypeScript files
+in its own checkout and always analyses Actions. It supports both languages
+when both exist, and does not create an empty language database. Six controls
+cover the transition, mixed sources, TypeScript and ignored untracked files.
+
+== Independent-review and publishing cutover
+
+. Review and merge this workflow through the normal independent approval rule.
+  While `CODEQL_ADVANCED_UPLOAD` is unset, full analyses run and SARIF artifacts
+  are preserved, but default setup remains the authoritative publisher. This
+  validation mode does not repair PR 16's existing default-setup check yet.
+. Verify the advanced workflow's main-branch Actions and Python analyses pass.
+  Preserve the current default-setup configuration and existing analysis history.
+. Disable default setup, set repository variable `CODEQL_ADVANCED_UPLOAD` to
+  `true`, and dispatch the advanced workflow on main. CodeQL rejects advanced
+  uploads while default setup is enabled, so the order is deliberate.
+. Verify main's published Actions/Python results. Update PR 16 to include this
+  workflow using its repository's normal branch-update process, then verify
+  its published Actions/JavaScript results and that no Python job is scheduled.
+. Keep the existing secret scanner, rules and historical findings. No analysis
+  history is deleted by this migration.
+
+For rollback, unset the variable before re-enabling default setup. Check the
+tracked source languages on the current main branch: restore the saved
+Actions/Python configuration only while Python is still present. If PR 16
+has landed, configure Actions/JavaScript instead; restoring the old Python
+matrix would recreate the empty-database failure. Verify a new published
+default-setup analysis on main before considering rollback complete.
+Do not claim the publishing cutover is complete from artifact-only CI results.
